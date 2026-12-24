@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagrama afinității – Drumuri și poduri</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#ffffff; --ink:#1f2937; --muted:#5b6472; --line:#dde1e7;
+  --accent:#a8480a; --accent2:#f59e0b; --accent-ink:#ffffff; --accent-soft:#fdeccf; --warn:#d6334f; --warn-soft:#ffe4ea;
+  --grad:linear-gradient(120deg,#1f2937 0%,#374151 50%,#a8480a 100%);
+  --radius:12px; --shadow:0 1px 2px rgba(31,41,55,.06),0 6px 20px rgba(31,41,55,.08);
+  --cM:#2563eb; --cP:#10b981; --cA:#f59e0b; --cI:#94a3b8; --cR:#ef4444; --cQ:#a855f7;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(1200px 500px at 100% -10%,#fdeccf 0%,transparent 60%) no-repeat,radial-gradient(900px 500px at -10% 0%,#e3e7ee 0%,transparent 60%) no-repeat;background-color:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.2;margin:0 0 .4em;font-weight:650;letter-spacing:-.01em}
+h1{font-size:1.6rem} h2{font-size:1.25rem} h3{font-size:1.05rem}
+p{margin:.3em 0 .8em}
+a{color:var(--accent)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;background:var(--grad);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(31,41,55,.25)}
+.top .muted{color:#ffffffcc}
+.top .brand{font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.top .brand .dot{width:22px;height:22px;border-radius:6px;background:#fff;color:#a8480a;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;line-height:1}
+.top .sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.badge.demo{background:#fff3c4;color:#8a5a00}
+.top .badge{background:#ffffff26;color:#fff}.top .badge.demo{background:#fff3c4;color:#8a5a00}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stack>*+*{margin-top:12px}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+label{font-weight:600;font-size:.88rem;display:block;margin-bottom:4px}
+input[type=text],textarea,select{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none}
+input[type=text]:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{resize:vertical;min-height:70px}
+button,.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+button:hover{border-color:#c7c1b6}
+button.primary{background:var(--grad);border-color:transparent;color:var(--accent-ink);box-shadow:0 3px 10px rgba(31,41,55,.3)}
+button.primary:hover{filter:brightness(1.08)}
+button.danger{color:var(--warn)} button.danger:hover{border-color:var(--warn)}
+button.ghost{border-color:transparent;background:transparent;padding:6px 8px}
+button.ghost:hover{background:#0000000a}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:10px 12px;color:var(--muted)}
+.tabs button.on{color:var(--accent);border-bottom:3px solid var(--accent2)}
+.codebox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.9rem;font-weight:800;letter-spacing:.18em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.linkbox{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;word-break:break-all}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:650}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll-x{overflow-x:auto}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius)}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;cursor:pointer;user-select:none}
+.switch input{width:18px;height:18px;accent-color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;transition:.25s;pointer-events:none;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.hero{max-width:560px;margin:8vh auto 0}
+.hero .card{padding:26px;border-top:5px solid transparent;border-image:var(--grad) 1;border-radius:0 0 var(--radius) var(--radius)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:700;color:#fff}
+@media (max-width:640px){ .codebox{font-size:1.5rem} h1{font-size:1.35rem} }
+
+.wrap{max-width:1400px}
+.stepper{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.stepper button{border:none;border-radius:0;padding:9px 14px;border-right:1px solid var(--line);color:var(--muted)}
+.stepper button:last-child{border-right:none}
+.stepper button.on{background:var(--grad);color:#fff}
+.stepper button .n{display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;font-size:.75rem;background:#0000000d;margin-right:4px}
+.stepper button.on .n{background:#ffffff33}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.note{background:#fff3a3;border:1px solid #f2d94a;border-radius:8px;transform:rotate(-.4deg);padding:10px 12px 8px;box-shadow:0 1px 2px #0000000f,0 3px 8px #0000000a;font-size:.93rem;line-height:1.35;position:relative;word-wrap:break-word;min-height:58px}
+.note.mine{box-shadow:0 0 0 2px #1f2937,0 3px 8px #0000001a}
+.note:nth-child(even){transform:rotate(.5deg)}
+.note .by{font-size:.72rem;color:#00000080;margin-top:6px;display:flex;gap:4px;align-items:center}
+.note .acts{position:absolute;top:2px;right:2px;display:none;gap:0}
+.note:hover .acts{display:flex}
+.note .acts button{padding:2px 6px;font-size:.78rem;border:none;background:transparent;color:#00000099}
+.note .acts button:hover{background:#00000010}
+.note.new{animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.compose{display:flex;gap:10px;align-items:flex-end}
+.compose textarea{min-height:52px;flex:1}
+.board{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.col{background:#e6e9ee;border-radius:10px;padding:10px;min-height:120px;transition:background .15s,box-shadow .15s}
+.col.over{background:#fbe0b5;box-shadow:inset 0 0 0 2px var(--accent)}
+.col .notes{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.col.unplaced{position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.col.unplaced h3{display:flex;justify-content:space-between}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;align-items:start}
+.group{background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 0 10px;box-shadow:var(--shadow)}
+.group .gh{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 10px;border-radius:10px 10px 0 0;background:var(--gc,#a8480a);color:#fff}
+.group .gh input{color:#fff}.group .gh input::placeholder{color:#ffffffb0}.group .gh input:focus{color:var(--ink)}.group .gh .cnt{color:#fff!important;background:#ffffff33;border-radius:99px;padding:1px 8px!important}.group .gh button{color:#fff}
+.group{border-top:none!important;border-color:color-mix(in srgb,var(--gc) 30%,#fff)!important}
+.group .gh input{flex:1;min-width:0;border:none;background:transparent;font-weight:700;padding:4px 6px;font-size:.95rem}
+.group .gh input:focus{background:#fff;box-shadow:0 0 0 2px var(--accent-soft)}
+.group .gh .cnt{font-size:.75rem;color:var(--muted);font-weight:700;padding:0 4px}
+.group .notes{padding:10px 10px 0;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.group.over{box-shadow:inset 0 0 0 2px var(--accent),var(--shadow)}
+.newgroup{border:2px dashed #e0a458;color:var(--accent)!important;border-radius:10px;min-height:110px;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;color:var(--muted);font-weight:600;cursor:pointer;text-align:center;padding:12px;background:transparent}
+.newgroup.over{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.board .note{cursor:grab;min-height:0}
+.board .note.sel{outline:3px solid var(--accent);outline-offset:1px}
+.board .note.dragging{opacity:.4}
+.board.ro .note{cursor:default}
+.teampick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.teampick button{flex-direction:column;align-items:flex-start;padding:16px;gap:4px;white-space:normal;text-align:left}
+.teampick button b{font-size:1.1rem}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.cmp .g{margin:10px 0;padding-left:10px;border-left:4px solid var(--gc)}
+.cmp .g b{display:block}
+.cmp .g li{font-size:.88rem}
+.hint{background:linear-gradient(120deg,#fdeccf,#eef0f4);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.members{display:flex;gap:6px;flex-wrap:wrap}
+.members span{font-size:.78rem;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.countdown{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.6rem;font-weight:800;line-height:1.1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.countdown.urgent{background:none;color:#ef4444;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.case h1{font-size:1.35rem}
+@media (max-width:760px){.board{grid-template-columns:1fr}.col.unplaced{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><span class="dot"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 1h5L15 15H1z" fill="#374151"/><path d="M8 2.5v2.5M8 7v2.5M8 11.5V14" stroke="#fff" stroke-width="1.4"/></svg></span>Diagrama afinității · Drumuri și poduri</div>
+  <span id="sessTitle" class="muted small"></span>
+  <span class="sp"></span>
+  <span id="modeBadge"></span>
+</div>
+<main class="wrap" id="app"></main>
+
+<script>
+// ================= STOCARE: Firebase Realtime Database sau mod demo local =================
+// Pentru utilizare reală cu participanții: lipiți aici configurația proiectului Firebase
+// (Firebase Console → Project settings → Your apps → Web app → firebaseConfig).
+// Lăsat null → MOD DEMO: funcționează doar între taburile aceluiași browser (pentru testare).
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBQstRJQTo3wgBo6M720GR65NnqXbDPsGw",
+  authDomain: "instrumente-curs-smc.firebaseapp.com",
+  databaseURL: "https://instrumente-curs-smc-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "instrumente-curs-smc",
+  storageBucket: "instrumente-curs-smc.firebasestorage.app",
+  messagingSenderId: "673990668693",
+  appId: "1:673990668693:web:167c496ca2bb36a716869c"
+};
+/* Exemplu:
+const FIREBASE_CONFIG = {
+  apiKey: "AIza...",
+  authDomain: "proiectul-meu.firebaseapp.com",
+  databaseURL: "https://proiectul-meu-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "proiectul-meu",
+  appId: "1:...:web:..."
+};
+*/
+
+function createStore(prefix) {
+  if (FIREBASE_CONFIG && window.firebase && firebase.database) {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.database();
+    const P = p => prefix + '/' + p;
+    let offset = 0; db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    const fbError = e => {
+      const denied = e && (e.code === 'PERMISSION_DENIED' || /permission[_ ]denied/i.test(e.message || ''));
+      const msg = denied
+        ? 'Acces refuzat de Firebase (PERMISSION_DENIED). Verificați regulile din Realtime Database → Rules.'
+        : 'Eroare Firebase: ' + ((e && e.message) || e);
+      console.error('[Firebase]', e);
+      let b = document.getElementById('fbErr');
+      if (!b) { b = document.createElement('div'); b.id = 'fbErr'; b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#ffe4ea;color:#7a1630;border:1px solid #d6334f;border-radius:10px;padding:12px 14px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.15)'; document.body.appendChild(b); }
+      b.textContent = msg;
+    };
+    const guard = pr => pr.catch(e => { fbError(e); throw e; });
+    return {
+      mode: 'firebase',
+      on(path, cb) { const r = db.ref(P(path)); const h = s => cb(s.val()); r.on('value', h, fbError); return () => r.off('value', h); },
+      get(path) { return guard(db.ref(P(path)).get().then(s => s.val())); },
+      set(path, v) { return guard(db.ref(P(path)).set(v)); },
+      update(path, obj) { return guard(db.ref(P(path)).update(obj)); },
+      remove(path) { return guard(db.ref(P(path)).remove()); },
+      newKey() { return db.ref().push().key; },
+      onConnection(cb) { db.ref('.info/connected').on('value', s => cb(!!s.val())); },
+      now() { return Date.now() + offset; }
+    };
+  }
+  // ---------- mod demo: localStorage + evenimentul 'storage' între taburi ----------
+  const KEY = 'demo_db_' + prefix;
+  const listeners = new Set();
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const parts = p => p.split('/').filter(Boolean);
+  const getAt = (obj, p) => parts(p).reduce((o, k) => (o == null ? undefined : o[k]), obj);
+  const prune = o => { if (o && typeof o === 'object') { for (const k of Object.keys(o)) { if (o[k] === null || o[k] === undefined) delete o[k]; else { prune(o[k]); if (o[k] && typeof o[k] === 'object' && !Object.keys(o[k]).length) delete o[k]; } } } return o; };
+  const setAt = (obj, p, v) => {
+    const ks = parts(p); if (!ks.length) return v;
+    let o = obj; for (let i = 0; i < ks.length - 1; i++) { if (typeof o[ks[i]] !== 'object' || o[ks[i]] === null) o[ks[i]] = {}; o = o[ks[i]]; }
+    o[ks[ks.length - 1]] = (v === undefined ? null : JSON.parse(JSON.stringify(v)));
+    return obj;
+  };
+  const write = db => { try { localStorage.setItem(KEY, JSON.stringify(prune(db))); } catch (e) { alert('Stocare locală indisponibilă.'); } notify(); };
+  const notify = () => { const db = read(); listeners.forEach(l => { const v = getAt(db, l.path); l.cb(v === undefined ? null : JSON.parse(JSON.stringify(v))); }); };
+  window.addEventListener('storage', e => { if (e.key === KEY) notify(); });
+  return {
+    mode: 'demo',
+    on(path, cb) { const l = { path, cb }; listeners.add(l); setTimeout(() => { const v = getAt(read(), path); cb(v === undefined ? null : v); }, 0); return () => listeners.delete(l); },
+    get(path) { const v = getAt(read(), path); return Promise.resolve(v === undefined ? null : v); },
+    set(path, v) { write(setAt(read(), path, v)); return Promise.resolve(); },
+    update(path, obj) { let db = read(); for (const k of Object.keys(obj)) db = setAt(db, path + '/' + k, obj[k]); write(db); return Promise.resolve(); },
+    remove(path) { write(setAt(read(), path, null)); return Promise.resolve(); },
+    newKey() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); },
+    onConnection(cb) { cb(true); },
+    now() { return Date.now(); }
+  };
+}
+
+// ================= utilitare comune =================
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const genCode = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+const genToken = () => Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+const lsGet = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+const clientId = (() => { let id = lsGet('client_id', null); if (!id) { id = genToken().slice(0, 14); lsSet('client_id', id); } return id; })();
+const params = new URLSearchParams(location.search);
+const baseUrl = () => location.origin + location.pathname;
+
+// Păstrează focusul și textul tastat când o zonă e redesenată din cauza unei actualizări live
+function preserveFocus(fn) {
+  const a = document.activeElement;
+  const id = a && a.id && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA') ? a.id : null;
+  const val = id ? a.value : null, s = id ? a.selectionStart : null, e = id ? a.selectionEnd : null;
+  fn();
+  if (id) { const n = document.getElementById(id); if (n) { n.value = val; n.focus(); try { n.setSelectionRange(s, e); } catch (_) { } } }
+}
+
+function toast(msg) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function copyText(txt) {
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copiat în clipboard')).catch(() => { prompt('Copiați linkul:', txt); });
+}
+function download(name, text, type = 'text/csv;charset=utf-8') {
+  const b = new Blob(['﻿' + text], { type }); const u = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+const csvCell = v => { const s = String(v ?? ''); return /[";\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const toCSV = rows => rows.map(r => r.map(csvCell).join(';')).join('\n');
+const debounce = (fn, ms) => { let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); }; };
+
+
+const COLORS = ['#0d9488', '#0284c7', '#e11d48', '#f59e0b', '#7c3aed', '#16a34a', '#ea580c', '#0891b2', '#be185d', '#4f46e5'];
+const NOTE_COLORS = [['#fff3a3', '#f2d94a'], ['#ffd1e8', '#f59ac8'], ['#c9f7e1', '#7fdcb4'], ['#cfe8ff', '#8cc4f7'], ['#ffdcc2', '#f7ab78'], ['#d4f3ec', '#7fd3c6']];
+const noteColor = by => { let h = 0; for (const ch of String(by || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NOTE_COLORS[h % NOTE_COLORS.length]; };
+const PHASES = [['pregatire', 'Pregătire'], ['idei', 'Scriere individuală'], ['grupare', 'Grupare împreună'], ['final', 'Rezultat']];
+const PRESET_TOPIC = 'De ce nu țin plombele? Gropi redeschise la mai puțin de o lună după reparație, pe un drum național';
+const PRESET_DESC = 'Sunteți membri ai unei echipe de îmbunătățire a calității din cadrul DRDP Timișoara. În februarie, pe un sector de 12 km de drum național cu trafic greu intens, au fost plombate 140 de gropi. După mai puțin de o lună, 52 dintre ele s-au redeschis. Nouă șoferi au cerut despăgubiri pentru jante și anvelope, presa locală a publicat fotografii cu „gropile reparate de două ori”, iar conducerea cere o explicație și un plan de măsuri.\nDin analiza preliminară: lucrările s-au făcut pe grabă, între două episoade de ploaie și îngheț, după numeroase sesizări; fișele de lucru nu menționează temperatura mixturii la punerea în operă; recepția s-a făcut doar vizual; pe o parte din sector, șanțurile erau colmatate și apa stagna pe marginea carosabilului.\nNotați toate cauzele posibile pentru care reparațiile nu au rezistat – câte o cauză pe bilețel (oameni, proceduri, materiale și utilaje, comunicare, organizare, mediu și trafic). Fiecare scrie cel puțin o idee.\nSituație fictivă, construită pentru curs. Nu descrie un sector, un contract sau o firmă reală.';
+const BOARD = 't1';
+
+const store = createStore('afinitate-drumuri');
+const code = (params.get('s') || '').toUpperCase().trim();
+const adminToken = params.get('admin');
+let S = null, isAdmin = false, showTexts = false;
+let dragging = false, pending = false, selected = null, lastPhase = null;
+const seen = new Set(); let firstPaint = true;
+
+$('#modeBadge').innerHTML = store.mode === 'demo'
+  ? '<span class="badge demo" title="Fără Firebase: datele se sincronizează doar între taburile acestui browser">Mod demo local – participanții NU se pot conecta</span>'
+  : '<span class="badge" id="conn">● conectat</span>';
+if (store.mode === 'firebase') store.onConnection(ok => { const c = $('#conn'); if (c) { c.textContent = ok ? '● conectat' : '○ reconectare…'; c.className = ok ? 'badge' : 'badge demo'; } });
+
+const P = p => 'sessions/' + code + (p ? '/' + p : '');
+const ideasList = () => Object.entries(S.ideas || {}).map(([id, x]) => ({ id, ...x })).sort((a, b) => (a.at || 0) - (b.at || 0));
+const members = () => Object.entries(S.members || {}).map(([id, m]) => ({ id, ...m })).sort((a, b) => (a.at || 0) - (b.at || 0));
+const me = () => (S.members || {})[clientId];
+const groups = () => Object.entries(((S.boards || {})[BOARD] || {}).groups || {}).map(([id, g]) => ({ id, ...g })).sort((a, b) => (a.order || 0) - (b.order || 0));
+const place = () => (((S.boards || {})[BOARD] || {}).place) || {};
+const remaining = () => S.meta.timerEnd ? Math.max(0, S.meta.timerEnd - store.now()) : 0;
+// Etapa efectivă: când cronometrul expiră, ideile devin vizibile pentru toți chiar dacă formatorul nu a apăsat nimic
+const phase = () => { const p = S.meta.phase || 'pregatire'; return (p === 'idei' && S.meta.timerEnd && remaining() <= 0) ? 'grupare' : p; };
+const fmtTime = ms => { const s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
+
+function render() {
+  if (dragging) { pending = true; return; }
+  lastPhase = phase();
+  preserveFocus(() => isAdmin ? renderAdmin() : renderParticipant());
+  firstPaint = false;
+  tick();
+}
+
+// cronometrul: actualizează afișajul și trece automat la grupare la expirare
+function tick() {
+  if (!S || !S.meta) return;
+  const r = remaining();
+  $$('.countdown').forEach(el => { el.textContent = fmtTime(r); el.classList.toggle('urgent', r > 0 && r <= 30000); });
+  if (phase() !== lastPhase) render();
+  if (isAdmin && S.meta.phase === 'idei' && S.meta.timerEnd && r <= 0) store.update(P('meta'), { phase: 'grupare' });
+}
+setInterval(tick, 500);
+
+// ================= RUTARE =================
+if (params.has('prof')) renderDashboard();
+else if (code) {
+  store.on(P(''), val => {
+    S = val;
+    if (!S || !S.meta) { $('#app').innerHTML = `<div class="hero"><div class="card"><h2>Sesiune inexistentă</h2><p class="muted">Codul <b>${esc(code)}</b> nu corespunde niciunei sesiuni.${store.mode === 'demo' ? ' Aplicația rulează în mod demo, deci vede doar sesiunile create în acest browser.' : ''}</p><a class="btn" href="${baseUrl()}">Înapoi</a></div></div>`; return; }
+    isAdmin = !!adminToken && adminToken === S.meta.token;
+    $('#sessTitle').textContent = S.meta.topic || '';
+    document.title = 'Diagrama afinității (drumuri) – ' + code;
+    render();
+  });
+} else renderLanding();
+
+function renderLanding() {
+  $('#app').innerHTML = `<div class="hero"><div class="card stack">
+    <h1>Diagrama afinității</h1><p style="margin:-4px 0 6px;font-weight:600;color:var(--accent)">Managementul calității · DRDP Timișoara</p><p class="muted">Introduceți codul sesiunii primit de la formator.</p>
+    <form id="f" class="row"><input type="text" id="c" placeholder="ex. K7M2Q" maxlength="5" style="flex:1;text-transform:uppercase;letter-spacing:.15em;font-weight:700" autofocus><button class="primary">Intră</button></form>
+    <p class="small muted" style="margin-top:22px">Sunteți formator? <a href="?prof">Zona formatorului →</a></p></div></div>`;
+  $('#f').onsubmit = e => { e.preventDefault(); const c = $('#c').value.trim().toUpperCase(); if (c) location.href = '?s=' + encodeURIComponent(c); };
+}
+
+function renderDashboard() {
+  const mine = lsGet('afd_my', []);
+  $('#app').innerHTML = `${store.mode === 'demo' ? `<div class="card" style="margin-bottom:16px;border-color:#f2c94c;background:#fffbea"><b>Atenție: mod demo.</b> Configurația Firebase nu este completată în fișier, așa că participanții de pe alte calculatoare nu se pot conecta. Puteți testa deschizând linkul participantului în alte taburi ale acestui browser.</div>` : ''}
+  <div class="grid2">
+    <div class="card stack"><h2>Sesiune nouă</h2>
+      <div><label for="nt">Tema</label><input type="text" id="nt" value="${esc(PRESET_TOPIC)}"></div>
+      <div><label for="nd">Studiul de caz / indicații pentru participanți</label><textarea id="nd" rows="6">${esc(PRESET_DESC)}</textarea></div>
+      <div class="row"><div style="flex:1"><label for="nm">Timp de scriere individuală</label><select id="nm">${[2, 3, 4, 5, 7, 10].map(n => `<option value="${n}" ${n === 5 ? 'selected' : ''}>${n} minute</option>`).join('')}</select></div>
+      <label class="switch" style="margin-top:18px"><input type="checkbox" id="na"> Afișez autorul pe bilețele</label></div>
+      <button class="primary" id="create">Creează sesiunea</button></div>
+    <div class="card"><h2>Sesiunile mele</h2>
+      ${mine.length ? `<table><tbody>${mine.slice().reverse().map(m => `<tr><td><b>${esc(m.title)}</b><div class="small muted">${new Date(m.at).toLocaleString('ro-RO')}</div></td><td class="num"><span class="codebox" style="font-size:1rem">${esc(m.code)}</span></td><td class="num"><a class="btn" href="?s=${m.code}&admin=${m.token}">Deschide</a></td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nicio sesiune încă pe acest browser.</div>'}
+      <p class="small muted" style="margin-top:12px">Linkul de administrare (cu <code>admin=…</code>) este cheia dumneavoastră – salvați-l dacă lucrați de pe alt calculator.</p></div></div>`;
+  $('#create').onclick = async () => {
+    const topic = $('#nt').value.trim(); if (!topic) { $('#nt').focus(); toast('Scrieți tema'); return; }
+    const c = genCode(), token = genToken();
+    await store.set('sessions/' + c, { meta: { topic, desc: $('#nd').value.trim(), minutes: +$('#nm').value, showAuthors: $('#na').checked, phase: 'pregatire', token, created: Date.now() } });
+    mine.push({ code: c, token, title: topic, at: Date.now() }); lsSet('afd_my', mine);
+    location.href = `?s=${c}&admin=${token}`;
+  };
+}
+
+// ================= COMPONENTE =================
+const caseHTML = (compact) => `<div class="card case"><div class="small muted">Studiu de caz · cod ${code}</div><h1 style="margin-top:4px">${esc(S.meta.topic)}</h1>${S.meta.desc && !compact ? `<p style="white-space:pre-line">${esc(S.meta.desc)}</p>` : ''}</div>`;
+
+function noteHTML(x, opts = {}) {
+  const mine = x.by === clientId, isNew = !firstPaint && !seen.has(x.id); seen.add(x.id);
+  const canEdit = opts.editable && (mine || isAdmin);
+  const showBy = (S.meta.showAuthors || isAdmin) && x.name;
+  const [nb, nl] = noteColor(x.by);
+  return `<div class="note ${mine ? 'mine' : ''} ${isNew ? 'new' : ''} ${selected === x.id ? 'sel' : ''}" data-id="${x.id}" style="background:${nb};border-color:${nl}" ${opts.drag ? 'draggable="true"' : ''}>
+    ${esc(x.text)}${showBy ? `<div class="by">— ${esc(x.name)}</div>` : ''}
+    ${canEdit ? `<div class="acts"><button data-edit="${x.id}" title="Modifică">✎</button><button data-del="${x.id}" title="Șterge">✕</button></div>` : ''}</div>`;
+}
+
+function bindNoteActions(root) {
+  $$('[data-edit]', root).forEach(b => b.onclick = e => { e.stopPropagation(); const x = S.ideas[b.dataset.edit]; const t = prompt('Modificați ideea:', x.text); if (t != null && t.trim()) store.update(P('ideas/' + b.dataset.edit), { text: t.trim().slice(0, 140) }); });
+  $$('[data-del]', root).forEach(b => b.onclick = e => { e.stopPropagation(); if (confirm('Ștergeți ideea?')) store.update(P(''), { ['ideas/' + b.dataset.del]: null, ['boards/' + BOARD + '/place/' + b.dataset.del]: null }); });
+}
+
+function composeHTML() {
+  return `<form id="cf" class="compose"><div style="flex:1"><label for="newIdea">Ideea dumneavoastră</label><textarea id="newIdea" maxlength="140" placeholder="ex. Groapa nu a fost uscată înainte de turnarea mixturii"></textarea></div><button class="primary" style="height:52px">Adaugă</button></form>
+    <p class="small muted" style="margin:6px 0 0">Enter = trimite · Shift+Enter = rând nou · câte o idee pe bilețel</p>`;
+}
+function bindCompose() {
+  const f = $('#cf'); if (!f) return;
+  const send = () => { const t = $('#newIdea').value.trim(); if (!t) return; const name = isAdmin ? 'Formator' : ((me() && me().name) || ''); store.set(P('ideas/' + store.newKey()), { text: t.slice(0, 140), by: clientId, name, at: Date.now() }); $('#newIdea').value = ''; $('#newIdea').focus(); };
+  f.onsubmit = e => { e.preventDefault(); send(); };
+  $('#newIdea').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } };
+}
+
+function boardHTML(editable) {
+  const ideas = ideasList(), gs = groups(), pl = place(), gids = new Set(gs.map(g => g.id));
+  const inG = gid => ideas.filter(x => pl[x.id] === gid);
+  const unplaced = ideas.filter(x => !gids.has(pl[x.id]));
+  const nopt = { drag: editable, editable: false };
+  return `<div class="board ${editable ? '' : 'ro'}">
+    <div class="col unplaced" data-drop="__none"><h3>Neclasificate <span class="muted small">${unplaced.length}</span></h3><div class="notes">${unplaced.map(x => noteHTML(x, nopt)).join('') || '<p class="small muted" style="text-align:center">Toate ideile au fost grupate ✓</p>'}</div></div>
+    <div class="groups">
+      ${gs.map((g, i) => `<div class="group" data-drop="${g.id}" style="--gc:${g.color || COLORS[i % COLORS.length]}">
+        <div class="gh">${editable ? `<input type="text" id="gt_${g.id}" data-gt="${g.id}" value="${esc(g.title || '')}" placeholder="Numele categoriei…">` : `<b style="padding:4px 6px;flex:1">${esc(g.title || 'Fără titlu')}</b>`}<span class="cnt">${inG(g.id).length}</span>${editable ? `<button class="ghost small" data-delg="${g.id}" title="Desființează categoria (ideile revin la neclasificate)">✕</button>` : ''}</div>
+        <div class="notes">${inG(g.id).map(x => noteHTML(x, nopt)).join('')}</div></div>`).join('')}
+      ${editable ? `<div class="newgroup" data-drop="__new"><span>＋ Categorie nouă</span><span class="small" style="font-weight:400">clic aici sau trageți o idee aici</span></div>` : ''}
+      ${!gs.length && !editable ? '<div class="empty">Nu a fost creată nicio categorie.</div>' : ''}
+    </div></div>`;
+}
+
+function bindBoard(root) {
+  const board = $('.board', root); if (!board || board.classList.contains('ro')) return;
+  const bp = 'boards/' + BOARD;
+  const moveTo = (id, target) => {
+    if (target === '__none') store.remove(P(bp + '/place/' + id));
+    else if (target === '__new') newGroup(id);
+    else store.set(P(bp + '/place/' + id), target);
+  };
+  $$('.note', board).forEach(n => {
+    n.addEventListener('dragstart', e => { dragging = true; e.dataTransfer.setData('text/plain', n.dataset.id); e.dataTransfer.effectAllowed = 'move'; setTimeout(() => n.classList.add('dragging'), 0); });
+    n.addEventListener('dragend', () => { n.classList.remove('dragging'); dragging = false; $$('.over').forEach(o => o.classList.remove('over')); if (pending) { pending = false; render(); } });
+    n.addEventListener('click', e => { e.stopPropagation(); selected = selected === n.dataset.id ? null : n.dataset.id; $$('.note.sel', board).forEach(x => x.classList.remove('sel')); if (selected) n.classList.add('sel'); });
+  });
+  $$('[data-drop]', board).forEach(z => {
+    z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', e => { if (!z.contains(e.relatedTarget)) z.classList.remove('over'); });
+    z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); dragging = false; if (id) moveTo(id, z.dataset.drop); });
+    z.addEventListener('click', e => { if (e.target.closest('input,button')) return; if (selected) { const id = selected; selected = null; moveTo(id, z.dataset.drop); } else if (z.dataset.drop === '__new') newGroup(); });
+  });
+  $$('[data-gt]', board).forEach(inp => inp.oninput = debounce(() => store.update(P(bp + '/groups/' + inp.dataset.gt), { title: inp.value.trim().slice(0, 60) }), 500));
+  $$('[data-delg]', board).forEach(b => b.onclick = e => { e.stopPropagation(); const gid = b.dataset.delg, upd = { ['groups/' + gid]: null };
+    Object.entries(place()).forEach(([iid, g]) => { if (g === gid) upd['place/' + iid] = null; }); store.update(P(bp), upd); });
+}
+
+function newGroup(ideaId) {
+  const gs = groups(), gid = store.newKey(), order = gs.length ? Math.max(...gs.map(g => g.order || 0)) + 1 : 1;
+  const upd = { ['groups/' + gid]: { title: '', order, color: COLORS[gs.length % COLORS.length] } };
+  if (ideaId) upd['place/' + ideaId] = gid;
+  store.update(P('boards/' + BOARD), upd).then(() => setTimeout(() => { const i = document.getElementById('gt_' + gid); if (i) i.focus(); }, 60));
+}
+
+const chipsHTML = () => `<div class="members">${members().map(m => `<span>${esc(m.name)}</span>`).join('') || '<span class="muted">nimeni încă</span>'}</div>`;
+const groupingHint = `<div class="hint" style="margin-bottom:14px"><b>Lucrăm toți împreună, pe aceeași tablă.</b> 1) Trageți bilețelele care „seamănă” în aceeași categorie (sau: clic pe bilețel → clic pe categorie). 2) Creați categorii noi cu „＋ Categorie nouă”. 3) Dați fiecărei categorii un nume care exprimă ideea comună. Toată lumea vede modificările în timp real.</div>`;
+
+// ================= PARTICIPANT =================
+function renderParticipant() {
+  const ph = phase(), m = me();
+  if (!m) {
+    $('#app').innerHTML = `<div style="max-width:760px;margin:0 auto" class="stack">${caseHTML(false)}
+      <div class="card"><form id="jf" class="row" style="align-items:flex-end"><div style="flex:1;min-width:220px"><label for="jn">Numele dumneavoastră</label><input type="text" id="jn" maxlength="40" placeholder="ex. Ana Popescu" value="${esc(lsGet('afd_name', ''))}" autofocus></div><button class="primary">Intru în echipă</button></form></div></div>`;
+    $('#jf').onsubmit = e => { e.preventDefault(); const n = $('#jn').value.trim(); if (!n) { $('#jn').focus(); return; } lsSet('afd_name', n); store.set(P('members/' + clientId), { name: n.slice(0, 40), at: Date.now() }); };
+    return;
+  }
+  const ideas = ideasList(), mineI = ideas.filter(x => x.by === clientId);
+  let h = '';
+  if (ph === 'pregatire') {
+    h = `<div style="max-width:760px;margin:0 auto" class="stack">${caseHTML(false)}
+      <div class="card" style="text-align:center;padding:28px"><h2>Bun venit în echipa de îmbunătățire a calității, ${esc(m.name)}!</h2><p class="muted">Așteptăm ca formatorul să pornească cronometrul. Veți avea ${S.meta.minutes || 5} minute să notați, individual, ideile dumneavoastră.</p><div style="margin-top:10px">${chipsHTML()}</div></div></div>`;
+    $('#app').innerHTML = h;
+  } else if (ph === 'idei') {
+    h = `<div style="max-width:860px;margin:0 auto" class="stack">${caseHTML(false)}
+      <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div><div class="small muted">Timp rămas</div><div class="countdown">${fmtTime(remaining())}</div></div>
+        <div class="small muted" style="text-align:right">Ideile celorlalți devin vizibile la final.<br>Grupul a scris până acum <b>${ideas.length}</b> idei.</div></div>
+        ${composeHTML()}</div>
+      <div class="card"><h3>Ideile mele (${mineI.length})</h3>${mineI.length ? `<div class="wall">${mineI.map(x => noteHTML(x, { editable: true })).join('')}</div>` : '<div class="empty" style="border-color:#f2c94c;background:#fffbea;color:#8a5a00">Nu ați scris încă nicio idee. Fiecare membru al echipei scrie cel puțin una.</div>'}</div></div>`;
+    $('#app').innerHTML = h; bindCompose(); bindNoteActions($('#app'));
+  } else if (ph === 'grupare') {
+    h = `${caseHTML(true)}<div class="row" style="margin:14px 0 10px;justify-content:space-between"><div class="row"><b>Echipa:</b>${chipsHTML()}</div><span class="muted small">${ideas.length} idei</span></div>${groupingHint}<div id="bd">${boardHTML(true)}</div>`;
+    $('#app').innerHTML = h; bindBoard($('#bd'));
+  } else {
+    h = `${caseHTML(true)}<div class="hint" style="margin:14px 0">Diagrama afinității finală a echipei.</div><div id="bd">${boardHTML(false)}</div>`;
+    $('#app').innerHTML = h;
+  }
+}
+
+// ================= ADMIN =================
+function renderAdmin() {
+  const m = S.meta, ph = phase(), ms = members(), ideas = ideasList(), link = baseUrl() + '?s=' + code;
+  const per = id => ideas.filter(x => x.by === id).length;
+  let h = `${store.mode === 'demo' ? `<div class="card" style="margin-bottom:12px;border-color:#f2c94c;background:#fffbea;padding:12px 16px"><b>Mod demo:</b> fără configurația Firebase, participanții de pe alte calculatoare nu se pot conecta. Testați deschizând linkul participantului în alte taburi.</div>` : ''}
+  <div class="card" style="margin-bottom:16px"><div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="small muted">Cod sesiune</div><div class="codebox">${code}</div></div>
+      <div style="flex:1;min-width:260px;max-width:520px"><div class="small muted">Link pentru participanți (îl puneți în chat)</div><div class="row"><div class="linkbox" style="flex:1">${esc(link)}</div><button id="copy">Copiază</button></div></div>
+      <div class="row"><div class="badge" style="font-size:.9rem;padding:6px 12px">${ms.length} participanți</div><div class="badge" style="font-size:.9rem;padding:6px 12px">${ideas.length} idei</div></div></div>
+    <div class="row" style="margin-top:14px;justify-content:space-between"><h2 style="margin:0;flex:1;min-width:240px;font-size:1.05rem">${esc(m.topic)}</h2>
+      <div class="stepper">${PHASES.map(([k, t], i) => `<button data-ph="${k}" class="${ph === k ? 'on' : ''}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div></div></div>
+  <div id="tb"></div>
+  <details class="card" style="margin-top:20px"><summary style="cursor:pointer;font-weight:650">Setări sesiune</summary><div class="stack" style="margin-top:12px;max-width:760px">
+      <div><label for="sT">Tema</label><input type="text" id="sT" value="${esc(m.topic)}"></div>
+      <div><label for="sD">Studiul de caz / indicații</label><textarea id="sD" rows="5">${esc(m.desc || '')}</textarea></div>
+      <div class="row"><div><label for="sM">Timp de scriere</label><select id="sM" style="width:auto">${[2, 3, 4, 5, 7, 10].map(n => `<option value="${n}" ${n === (m.minutes || 5) ? 'selected' : ''}>${n} minute</option>`).join('')}</select></div>
+        <label class="switch" style="margin-top:18px"><input type="checkbox" id="sA" ${m.showAuthors ? 'checked' : ''}> Afișez autorul pe bilețele</label></div>
+      <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button id="csv2">⬇ Export CSV</button><button class="danger" id="rstB">Golește categoriile</button><button class="danger" id="rstI">Șterge toate ideile</button><button class="danger" id="delS">Șterge sesiunea</button></div>
+      <p class="small muted">Link de administrare (păstrați-l): <span class="linkbox" style="display:block;margin-top:4px">${esc(location.href)}</span></p></div></details>`;
+  $('#app').innerHTML = h;
+  $('#copy').onclick = () => copyText(link);
+  $$('[data-ph]').forEach(b => b.onclick = () => {
+    const k = b.dataset.ph;
+    if (k === 'idei') { if (ph !== 'idei' && !confirm(`Porniți cronometrul de ${m.minutes || 5} minute?`)) return; if (ph !== 'idei') startTimer(); return; }
+    if (k === 'pregatire' && !confirm('Reveniți la pregătire? Cronometrul se resetează.')) return;
+    store.update(P('meta'), { phase: k, ...(k === 'pregatire' ? { timerEnd: null } : {}), ...(k === 'grupare' || k === 'final' ? { timerEnd: Math.min(m.timerEnd || 0, store.now()) || null } : {}) });
+  });
+  const tb = $('#tb');
+
+  if (ph === 'pregatire') {
+    tb.innerHTML = `<div class="grid2"><div class="card stack"><h2>Pasul 1 · Participanții intră în sesiune</h2><p class="muted">Puneți linkul în chat. Fiecare își scrie numele și intră în echipă.</p>${chipsHTML()}
+        <button class="primary" id="start" style="align-self:flex-start;font-size:1.05rem;padding:12px 20px">▶ Pornește cronometrul (${m.minutes || 5} min)</button></div>
+      ${caseHTML(false)}</div>`;
+    $('#start').onclick = startTimer;
+  } else if (ph === 'idei') {
+    tb.innerHTML = `<div class="grid2"><div class="card stack"><div class="small muted">Timp rămas</div><div class="countdown" style="font-size:3.4rem">${fmtTime(remaining())}</div>
+        <div class="row"><button id="plus">+1 minut</button><button class="primary" id="stop">Oprește și afișează toate ideile</button></div>
+        <p class="small muted">La expirarea timpului, ideile apar automat la toți și începe gruparea.</p></div>
+      <div class="card"><h3>Cine a scris (${ms.filter(x => per(x.id) > 0).length} din ${ms.length})</h3><table><tbody>${ms.map(x => `<tr><td>${esc(x.name)}</td><td class="num">${per(x.id) ? `<b>${per(x.id)}</b> idei ✓` : '<span style="color:var(--warn);font-weight:600">nicio idee încă</span>'}</td></tr>`).join('') || '<tr><td class="muted">Niciun participant.</td></tr>'}</tbody></table></div></div>
+      <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Ideile primite (${ideas.length})</h3><label class="switch"><input type="checkbox" id="showT" ${showTexts ? 'checked' : ''}> Arată textul (doar pe ecranul meu – atenție dacă partajați ecranul)</label></div>
+        <div style="margin-top:12px">${showTexts ? `<div class="wall">${ideas.map(x => noteHTML(x, { editable: true })).join('')}</div>` : `<div class="wall">${ideas.map(() => '<div class="note" style="background:#e6e9ee;border-color:#d3d8e0;min-height:40px"></div>').join('')}</div>`}</div></div>`;
+    $('#plus').onclick = () => store.update(P('meta'), { timerEnd: Math.max(m.timerEnd, store.now()) + 60000 });
+    $('#stop').onclick = () => store.update(P('meta'), { phase: 'grupare', timerEnd: store.now() });
+    $('#showT').onchange = e => { showTexts = e.target.checked; render(); };
+    bindNoteActions(tb);
+  } else if (ph === 'grupare') {
+    tb.innerHTML = `<div class="row" style="margin-bottom:10px;justify-content:space-between"><div class="row"><b>Echipa:</b>${chipsHTML()}</div><button class="primary" id="fin">Încheie gruparea → Rezultat</button></div>${groupingHint}<div id="bd">${boardHTML(true)}</div>`;
+    $('#fin').onclick = () => store.update(P('meta'), { phase: 'final' });
+    bindBoard($('#bd'));
+  } else {
+    tb.innerHTML = `<div class="row" style="margin-bottom:10px;justify-content:space-between"><p class="muted" style="margin:0">Diagrama finală. Participanții o văd doar în citire; o puteți încă modifica de aici.</p><div class="row"><button id="back">← Înapoi la grupare</button><button class="primary" id="csv">⬇ Export CSV (Excel)</button></div></div><div id="bd">${boardHTML(true)}</div>`;
+    $('#back').onclick = () => store.update(P('meta'), { phase: 'grupare' });
+    $('#csv').onclick = exportCSV; bindBoard($('#bd'));
+  }
+
+  $('#sT').oninput = debounce(e => store.update(P('meta'), { topic: e.target.value.trim() }), 600);
+  $('#sD').oninput = debounce(e => store.update(P('meta'), { desc: e.target.value.trim() }), 600);
+  $('#sM').onchange = e => store.update(P('meta'), { minutes: +e.target.value });
+  $('#sA').onchange = e => store.update(P('meta'), { showAuthors: e.target.checked });
+  $('#csv2').onclick = exportCSV;
+  $('#rstB').onclick = () => { if (confirm('Goliți toate categoriile? Ideile rămân.')) store.remove(P('boards')); };
+  $('#rstI').onclick = () => { if (confirm('Ștergeți TOATE ideile și categoriile?')) store.update(P(''), { ideas: null, boards: null }); };
+  $('#delS').onclick = () => { if (confirm('Ștergeți definitiv sesiunea?')) { store.remove(P('')); lsSet('afd_my', lsGet('afd_my', []).filter(x => x.code !== code)); location.href = '?prof'; } };
+}
+
+function startTimer() { store.update(P('meta'), { phase: 'idei', timerEnd: store.now() + (S.meta.minutes || 5) * 60000 }); }
+
+function exportCSV() {
+  const ideas = S.ideas || {}, gs = groups(), pl = place(), gids = new Set(gs.map(g => g.id)), rows = [['Categorie', 'Idee', 'Autor']];
+  gs.forEach(g => Object.keys(ideas).filter(id => pl[id] === g.id).forEach(id => rows.push([g.title || 'Fără titlu', ideas[id].text, ideas[id].name || ''])));
+  Object.keys(ideas).filter(id => !gids.has(pl[id])).forEach(id => rows.push(['(neclasificată)', ideas[id].text, ideas[id].name || '']));
+  download(`afinitate_drumuri_${code}.csv`, toCSV(rows));
+}
+</script>
+</body>
+</html>
