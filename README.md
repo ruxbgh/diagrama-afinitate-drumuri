@@ -11,6 +11,6 @@ Aplicație web live pentru exercițiul **Diagrama afinității**, destinată par
 3. **Grupare împreună** – toată echipa grupează bilețelele în categorii și le denumește, în timp real.
 4. **Rezultat** – diagrama finală, export CSV (Excel).
 
-Studiul de caz implicit: *De ce nu țin plombele? Gropi redeschise la mai puțin de o lună după reparație, pe un drum național* – situație fictivă, poate fi modificată la crearea sesiunii.
+Studiul de caz implicit: *Plombări care nu rezistă: degradări reapărute la mai puțin de o lună de la recepția lucrărilor, pe un drum național* – situație fictivă, poate fi modificată la crearea sesiunii.
 
 Datele sunt stocate în Firebase Realtime Database, sub `afinitate-drumuri/`, separat de aplicațiile pentru sanitar și SMC.
